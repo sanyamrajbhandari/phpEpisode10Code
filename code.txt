@@ -1,0 +1,139 @@
+ index.php
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Form with PHP</title>
+</head>
+<body>
+  <form action = "insert.php" method="POST">
+    <input type="text" name="name" placeholder="Enter your name" required><br>
+    <input type="text" name="email" placeholder="Enter your email" required><br>
+    <button type="submit">Submit</button>
+</body>
+</html>
+
+<?php
+  $conn = mysqli_connect("localhost","root","","testdb");
+
+  $sql = "SELECT * FROM users";
+  $result = mysqli_query($conn,$sql);
+
+  if(mysqli_num_rows($result)>0){
+    echo "<h3>All users</h3>";
+    echo "<table border='1'>
+          <tr><th>ID</th><th>Name</th><th>Email</th><th>Actions</th></tr>";
+
+  while ($row = mysqli_fetch_assoc($result)) {
+    echo "<tr>
+            <td>" . $row["id"] . "</td>
+            <td>" . $row["name"] . "</td>
+            <td>" . $row["email"] . "</td>
+            <td>
+              <a href='edit.php?id=" . $row["id"] . "'>Edit</a> |
+              <a href='delete.php?id=" . $row["id"] . "'>Delete</a>
+            </td>
+          </tr>";
+  }
+  echo "</table>";
+} else {
+  echo "No users found.";
+}
+
+mysqli_close($conn);
+?>
+
+
+---------------------------------------------------------------
+
+insert.php
+
+<?php
+
+$conn = mysqli_connect("localhost","root","","testdb");
+
+
+if($_SERVER["REQUEST_METHOD"] == "POST"){
+  $name = htmlspecialchars($_POST['name']);
+  $email = htmlspecialchars($_POST['email']);
+
+  $sql = "INSERT INTO users (name,email) VALUES ('$name','$email')";
+
+  if(mysqli_query($conn,$sql)){
+    echo "data submitted succesfully!";
+    echo "<br><a href='index.php'>Go back</a>";
+  }else{
+    echo "Error: ". mysqli_error($conn);
+  }
+  mysqli_close($conn);
+}
+?>
+
+
+------------------------------------------------------------------------
+
+
+
+edit.php
+
+
+<?php
+$conn = mysqli_connect("localhost", "root", "", "testdb");
+
+if (isset($_GET['id'])) {
+  $id = $_GET['id'];
+  $result = mysqli_query($conn, "SELECT * FROM users WHERE id=$id");
+  $row = mysqli_fetch_assoc($result);
+}
+?>
+
+<form method="POST">
+  <input type="text" name="name" value="<?php echo $row['name']; ?>" required><br>
+  <input type="email" name="email" value="<?php echo $row['email']; ?>" required><br>
+  <button type="submit">Update</button>
+</form>
+
+<?php
+if ($_SERVER["REQUEST_METHOD"] == "POST") {
+  $name = htmlspecialchars($_POST['name']);
+  $email = htmlspecialchars($_POST['email']);
+
+  $sql = "UPDATE users SET name='$name', email='$email' WHERE id=$id";
+
+  if (mysqli_query($conn, $sql)) {
+    echo "User updated.";
+    echo "<br><a href='index.php'>Back to users</a>";
+  } else {
+    echo "Error: " . mysqli_error($conn);
+  }
+}
+mysqli_close($conn);
+?>
+
+
+
+--------------------------------------------------
+
+
+delete.php
+
+
+
+<?php
+$conn = mysqli_connect("localhost", "root", "", "testdb");
+
+if (isset($_GET['id'])) {
+  $id = $_GET['id'];
+  $sql = "DELETE FROM users WHERE id=$id";
+
+  if (mysqli_query($conn, $sql)) {
+    echo "User deleted.";
+  } else {
+    echo "Error: " . mysqli_error($conn);
+  }
+}
+mysqli_close($conn);
+?>
+
